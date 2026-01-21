@@ -1,0 +1,1486 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Odécia - Générateur de Miniatures YouTube</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Montserrat:wght@400;600;700;800;900&family=Oswald:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* ========================================
+           VARIABLES & RESET
+           ======================================== */
+        :root {
+            /* Palette Odécia "Confiance Industrielle" */
+            --bleu-marine: #002D4F;
+            --jaune-or: #FFD700;
+            --teal-menthe: #61EFCF;
+            --rouge-alerte: #FF3B30;
+            --blanc-pur: #FFFFFF;
+            --noir: #000000;
+
+            /* UI Colors */
+            --bg-dark: #0a0a0a;
+            --bg-panel: #1a1a1a;
+            --bg-input: #2a2a2a;
+            --border-color: #3a3a3a;
+            --text-primary: #ffffff;
+            --text-secondary: #aaaaaa;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background: var(--bg-dark);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* ========================================
+           LAYOUT
+           ======================================== */
+        .app-container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar Controls */
+        .sidebar {
+            width: 380px;
+            background: var(--bg-panel);
+            border-right: 1px solid var(--border-color);
+            padding: 20px;
+            overflow-y: auto;
+            max-height: 100vh;
+        }
+
+        .sidebar h1 {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 28px;
+            color: var(--jaune-or);
+            margin-bottom: 5px;
+            letter-spacing: 2px;
+        }
+
+        .sidebar .subtitle {
+            font-size: 12px;
+            color: var(--text-secondary);
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        /* Main Canvas Area */
+        .main-area {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 30px;
+            background: linear-gradient(135deg, #0a0a0a 0%, #1a1a2e 100%);
+        }
+
+        /* ========================================
+           CONTROL PANELS
+           ======================================== */
+        .panel {
+            background: var(--bg-input);
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 15px;
+        }
+
+        .panel-title {
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--teal-menthe);
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .panel-title::before {
+            content: '';
+            width: 3px;
+            height: 14px;
+            background: var(--teal-menthe);
+            border-radius: 2px;
+        }
+
+        /* Form Elements */
+        label {
+            display: block;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            margin-bottom: 6px;
+        }
+
+        input[type="text"],
+        textarea,
+        select {
+            width: 100%;
+            padding: 10px 12px;
+            background: var(--bg-dark);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            color: var(--text-primary);
+            font-family: 'Montserrat', sans-serif;
+            font-size: 14px;
+            margin-bottom: 12px;
+            transition: border-color 0.2s;
+        }
+
+        input[type="text"]:focus,
+        textarea:focus,
+        select:focus {
+            outline: none;
+            border-color: var(--teal-menthe);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 60px;
+        }
+
+        /* Color Picker Row */
+        .color-row {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .color-btn {
+            width: 36px;
+            height: 36px;
+            border-radius: 6px;
+            border: 2px solid transparent;
+            cursor: pointer;
+            transition: all 0.2s;
+            position: relative;
+        }
+
+        .color-btn:hover {
+            transform: scale(1.1);
+        }
+
+        .color-btn.active {
+            border-color: var(--blanc-pur);
+            box-shadow: 0 0 10px rgba(255,255,255,0.3);
+        }
+
+        .color-btn[data-color="bleu-marine"] { background: var(--bleu-marine); }
+        .color-btn[data-color="jaune-or"] { background: var(--jaune-or); }
+        .color-btn[data-color="teal-menthe"] { background: var(--teal-menthe); }
+        .color-btn[data-color="rouge-alerte"] { background: var(--rouge-alerte); }
+        .color-btn[data-color="blanc-pur"] { background: var(--blanc-pur); border: 1px solid var(--border-color); }
+        .color-btn[data-color="noir"] { background: var(--noir); border: 1px solid var(--border-color); }
+
+        /* Font Selector */
+        .font-btn {
+            padding: 8px 12px;
+            background: var(--bg-dark);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            color: var(--text-primary);
+            cursor: pointer;
+            font-size: 12px;
+            transition: all 0.2s;
+        }
+
+        .font-btn:hover {
+            border-color: var(--teal-menthe);
+        }
+
+        .font-btn.active {
+            background: var(--teal-menthe);
+            color: var(--noir);
+            border-color: var(--teal-menthe);
+        }
+
+        .font-row {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+            margin-bottom: 12px;
+        }
+
+        /* Range Slider */
+        input[type="range"] {
+            width: 100%;
+            margin-bottom: 12px;
+            accent-color: var(--teal-menthe);
+        }
+
+        .range-label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 11px;
+            color: var(--text-secondary);
+            margin-bottom: 4px;
+        }
+
+        /* Checkbox */
+        .checkbox-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+
+        .checkbox-row input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            accent-color: var(--teal-menthe);
+        }
+
+        .checkbox-row label {
+            margin: 0;
+            font-size: 13px;
+            color: var(--text-primary);
+        }
+
+        /* File Upload */
+        .upload-zone {
+            border: 2px dashed var(--border-color);
+            border-radius: 8px;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            margin-bottom: 12px;
+        }
+
+        .upload-zone:hover {
+            border-color: var(--teal-menthe);
+            background: rgba(97, 239, 207, 0.05);
+        }
+
+        .upload-zone.has-image {
+            border-style: solid;
+            border-color: var(--teal-menthe);
+        }
+
+        .upload-zone input {
+            display: none;
+        }
+
+        .upload-zone .icon {
+            font-size: 24px;
+            margin-bottom: 8px;
+        }
+
+        .upload-zone .text {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .upload-zone .filename {
+            font-size: 11px;
+            color: var(--teal-menthe);
+            margin-top: 5px;
+            word-break: break-all;
+        }
+
+        /* Buttons */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 12px 20px;
+            border-radius: 8px;
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 700;
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: none;
+        }
+
+        .btn-primary {
+            background: var(--jaune-or);
+            color: var(--noir);
+        }
+
+        .btn-primary:hover {
+            background: #e6c200;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(255, 215, 0, 0.3);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+        }
+
+        .btn-secondary:hover {
+            border-color: var(--teal-menthe);
+            color: var(--teal-menthe);
+        }
+
+        .btn-row {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .btn-row .btn {
+            flex: 1;
+        }
+
+        /* ========================================
+           THUMBNAIL CANVAS
+           ======================================== */
+        .canvas-wrapper {
+            position: relative;
+        }
+
+        .canvas-label {
+            font-size: 11px;
+            color: var(--text-secondary);
+            margin-bottom: 10px;
+            text-align: center;
+        }
+
+        #thumbnailCanvas {
+            border-radius: 8px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+            max-width: 100%;
+            height: auto;
+        }
+
+        /* Zone Guides Toggle */
+        .guides-toggle {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: rgba(0,0,0,0.7);
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-size: 11px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+        }
+
+        .guides-toggle input {
+            accent-color: var(--teal-menthe);
+        }
+
+        /* Preview Overlay Zones */
+        .zone-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .zone {
+            position: absolute;
+            border: 2px dashed;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .show-guides .zone {
+            opacity: 1;
+        }
+
+        .zone-left {
+            left: 0;
+            top: 0;
+            width: 38%;
+            height: 100%;
+            border-color: var(--teal-menthe);
+            background: rgba(97, 239, 207, 0.1);
+            color: var(--teal-menthe);
+        }
+
+        .zone-center {
+            left: 38%;
+            top: 0;
+            width: 42%;
+            height: 75%;
+            border-color: var(--jaune-or);
+            background: rgba(255, 215, 0, 0.1);
+            color: var(--jaune-or);
+        }
+
+        .zone-danger {
+            right: 0;
+            bottom: 0;
+            width: 25%;
+            height: 25%;
+            border-color: var(--rouge-alerte);
+            background: rgba(255, 59, 48, 0.2);
+            color: var(--rouge-alerte);
+        }
+
+        /* Timecode simulation */
+        .timecode-preview {
+            position: absolute;
+            bottom: 8px;
+            right: 8px;
+            background: rgba(0,0,0,0.8);
+            color: white;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-size: 12px;
+            font-family: 'Roboto', sans-serif;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .show-guides .timecode-preview {
+            opacity: 1;
+        }
+
+        /* ========================================
+           PALETTE REFERENCE
+           ======================================== */
+        .palette-ref {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .palette-item {
+            text-align: center;
+            font-size: 9px;
+        }
+
+        .palette-swatch {
+            width: 100%;
+            height: 24px;
+            border-radius: 4px;
+            margin-bottom: 4px;
+        }
+
+        .palette-item span {
+            color: var(--text-secondary);
+        }
+
+        /* ========================================
+           PRESETS
+           ======================================== */
+        .preset-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+        }
+
+        .preset-card {
+            background: var(--bg-dark);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: 10px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .preset-card:hover {
+            border-color: var(--teal-menthe);
+            transform: translateY(-2px);
+        }
+
+        .preset-card .preset-name {
+            font-size: 11px;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .preset-card .preset-desc {
+            font-size: 9px;
+            color: var(--text-secondary);
+        }
+
+        /* ========================================
+           RESPONSIVE
+           ======================================== */
+        @media (max-width: 1200px) {
+            .app-container {
+                flex-direction: column;
+            }
+
+            .sidebar {
+                width: 100%;
+                max-height: none;
+                border-right: none;
+                border-bottom: 1px solid var(--border-color);
+            }
+
+            .main-area {
+                padding: 20px;
+            }
+        }
+
+        /* ========================================
+           HIGHLIGHT EFFECT
+           ======================================== */
+        .highlight-preview {
+            display: inline-block;
+            padding: 2px 8px;
+            margin: 2px 0;
+            position: relative;
+        }
+
+        .highlight-preview::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 100%;
+            height: 70%;
+            z-index: -1;
+            border-radius: 4px;
+        }
+
+        /* ========================================
+           TABS
+           ======================================== */
+        .tabs {
+            display: flex;
+            gap: 4px;
+            margin-bottom: 15px;
+            background: var(--bg-dark);
+            padding: 4px;
+            border-radius: 8px;
+        }
+
+        .tab {
+            flex: 1;
+            padding: 10px;
+            text-align: center;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--text-secondary);
+            background: transparent;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .tab:hover {
+            color: var(--text-primary);
+        }
+
+        .tab.active {
+            background: var(--teal-menthe);
+            color: var(--noir);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* Quick tip */
+        .tip {
+            background: rgba(97, 239, 207, 0.1);
+            border-left: 3px solid var(--teal-menthe);
+            padding: 10px 12px;
+            font-size: 11px;
+            color: var(--text-secondary);
+            margin-bottom: 15px;
+            border-radius: 0 6px 6px 0;
+        }
+
+        .tip strong {
+            color: var(--teal-menthe);
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- SIDEBAR CONTROLS -->
+        <aside class="sidebar">
+            <h1>ODÉCIA</h1>
+            <p class="subtitle">Générateur de Miniatures YouTube</p>
+
+            <!-- TABS -->
+            <div class="tabs">
+                <button class="tab active" data-tab="texte">Texte</button>
+                <button class="tab" data-tab="images">Images</button>
+                <button class="tab" data-tab="style">Style</button>
+            </div>
+
+            <!-- TAB: TEXTE -->
+            <div id="tab-texte" class="tab-content active">
+                <div class="tip">
+                    <strong>Rappel :</strong> Max 4-6 mots au total. Le texte ne doit pas répéter le titre de la vidéo.
+                </div>
+
+                <div class="panel">
+                    <div class="panel-title">Ligne 1 - Accroche</div>
+                    <label>Texte (2-3 mots max)</label>
+                    <input type="text" id="line1Text" value="MÉMOIRE TECHNIQUE" maxlength="25" placeholder="ACCROCHE PRINCIPALE">
+
+                    <label>Couleur du texte</label>
+                    <div class="color-row" data-target="line1Color">
+                        <button class="color-btn active" data-color="blanc-pur" title="Blanc"></button>
+                        <button class="color-btn" data-color="jaune-or" title="Jaune Or"></button>
+                        <button class="color-btn" data-color="teal-menthe" title="Teal"></button>
+                        <button class="color-btn" data-color="rouge-alerte" title="Rouge Alerte"></button>
+                    </div>
+
+                    <label>Police</label>
+                    <div class="font-row" data-target="line1Font">
+                        <button class="font-btn active" data-font="Bebas Neue" style="font-family: 'Bebas Neue'">BEBAS</button>
+                        <button class="font-btn" data-font="Oswald" style="font-family: 'Oswald'">OSWALD</button>
+                        <button class="font-btn" data-font="Montserrat" style="font-family: 'Montserrat'; font-weight: 900">MONTSERRAT</button>
+                    </div>
+
+                    <div class="range-label">
+                        <span>Taille</span>
+                        <span id="line1SizeValue">72px</span>
+                    </div>
+                    <input type="range" id="line1Size" min="40" max="120" value="72">
+                </div>
+
+                <div class="panel">
+                    <div class="panel-title">Ligne 2 - Bénéfice</div>
+                    <label>Texte (2-3 mots max)</label>
+                    <input type="text" id="line2Text" value="LE MODÈLE GAGNANT" maxlength="25" placeholder="BÉNÉFICE / CTA">
+
+                    <label>Couleur du texte</label>
+                    <div class="color-row" data-target="line2Color">
+                        <button class="color-btn" data-color="blanc-pur" title="Blanc"></button>
+                        <button class="color-btn active" data-color="jaune-or" title="Jaune Or"></button>
+                        <button class="color-btn" data-color="teal-menthe" title="Teal"></button>
+                        <button class="color-btn" data-color="rouge-alerte" title="Rouge Alerte"></button>
+                    </div>
+
+                    <label>Police</label>
+                    <div class="font-row" data-target="line2Font">
+                        <button class="font-btn active" data-font="Bebas Neue" style="font-family: 'Bebas Neue'">BEBAS</button>
+                        <button class="font-btn" data-font="Oswald" style="font-family: 'Oswald'">OSWALD</button>
+                        <button class="font-btn" data-font="Montserrat" style="font-family: 'Montserrat'; font-weight: 900">MONTSERRAT</button>
+                    </div>
+
+                    <div class="range-label">
+                        <span>Taille</span>
+                        <span id="line2SizeValue">56px</span>
+                    </div>
+                    <input type="range" id="line2Size" min="30" max="100" value="56">
+                </div>
+
+                <div class="panel">
+                    <div class="panel-title">Effet Surligneur</div>
+                    <div class="checkbox-row">
+                        <input type="checkbox" id="highlightEnabled" checked>
+                        <label for="highlightEnabled">Activer le surligneur sur Ligne 2</label>
+                    </div>
+                    <label>Couleur du surligneur</label>
+                    <div class="color-row" data-target="highlightColor">
+                        <button class="color-btn" data-color="jaune-or" title="Jaune Or"></button>
+                        <button class="color-btn active" data-color="teal-menthe" title="Teal"></button>
+                    </div>
+                    <div class="range-label">
+                        <span>Opacité</span>
+                        <span id="highlightOpacityValue">75%</span>
+                    </div>
+                    <input type="range" id="highlightOpacity" min="40" max="100" value="75">
+                </div>
+            </div>
+
+            <!-- TAB: IMAGES -->
+            <div id="tab-images" class="tab-content">
+                <div class="panel">
+                    <div class="panel-title">Image de fond (Chantier)</div>
+                    <div class="upload-zone" id="bgUploadZone">
+                        <input type="file" id="bgImage" accept="image/*">
+                        <div class="icon">🏗️</div>
+                        <div class="text">Cliquez ou glissez une image<br>(arrière-plan de chantier)</div>
+                        <div class="filename" id="bgFilename"></div>
+                    </div>
+                    <div class="range-label">
+                        <span>Flou (Bokeh)</span>
+                        <span id="bgBlurValue">8px</span>
+                    </div>
+                    <input type="range" id="bgBlur" min="0" max="20" value="8">
+
+                    <div class="range-label">
+                        <span>Assombrir</span>
+                        <span id="bgDarkenValue">40%</span>
+                    </div>
+                    <input type="range" id="bgDarken" min="0" max="80" value="40">
+                </div>
+
+                <div class="panel">
+                    <div class="panel-title">Sujet Principal (Personne/Mains)</div>
+                    <div class="upload-zone" id="subjectUploadZone">
+                        <input type="file" id="subjectImage" accept="image/*">
+                        <div class="icon">👷</div>
+                        <div class="text">Cliquez ou glissez une image<br>(sujet détouré PNG recommandé)</div>
+                        <div class="filename" id="subjectFilename"></div>
+                    </div>
+
+                    <div class="range-label">
+                        <span>Position X</span>
+                        <span id="subjectXValue">65%</span>
+                    </div>
+                    <input type="range" id="subjectX" min="30" max="90" value="65">
+
+                    <div class="range-label">
+                        <span>Position Y</span>
+                        <span id="subjectYValue">50%</span>
+                    </div>
+                    <input type="range" id="subjectY" min="10" max="90" value="50">
+
+                    <div class="range-label">
+                        <span>Échelle</span>
+                        <span id="subjectScaleValue">100%</span>
+                    </div>
+                    <input type="range" id="subjectScale" min="50" max="200" value="100">
+
+                    <div class="checkbox-row">
+                        <input type="checkbox" id="rimLightEnabled" checked>
+                        <label for="rimLightEnabled">Contour lumineux (Rim Light)</label>
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <div class="panel-title">Élément Visuel (Optionnel)</div>
+                    <div class="upload-zone" id="elementUploadZone">
+                        <input type="file" id="elementImage" accept="image/*">
+                        <div class="icon">✅</div>
+                        <div class="text">Icône, tampon, objet<br>(PNG transparent)</div>
+                        <div class="filename" id="elementFilename"></div>
+                    </div>
+
+                    <div class="range-label">
+                        <span>Position X</span>
+                        <span id="elementXValue">75%</span>
+                    </div>
+                    <input type="range" id="elementX" min="40" max="95" value="75">
+
+                    <div class="range-label">
+                        <span>Position Y</span>
+                        <span id="elementYValue">30%</span>
+                    </div>
+                    <input type="range" id="elementY" min="5" max="70" value="30">
+
+                    <div class="range-label">
+                        <span>Échelle</span>
+                        <span id="elementScaleValue">60%</span>
+                    </div>
+                    <input type="range" id="elementScale" min="20" max="150" value="60">
+                </div>
+            </div>
+
+            <!-- TAB: STYLE -->
+            <div id="tab-style" class="tab-content">
+                <div class="panel">
+                    <div class="panel-title">Dégradé de fond (Zone gauche)</div>
+                    <label>Couleur principale</label>
+                    <div class="color-row" data-target="gradientStart">
+                        <button class="color-btn active" data-color="bleu-marine" title="Bleu Marine"></button>
+                        <button class="color-btn" data-color="noir" title="Noir"></button>
+                    </div>
+                    <div class="range-label">
+                        <span>Étendue du dégradé</span>
+                        <span id="gradientExtentValue">50%</span>
+                    </div>
+                    <input type="range" id="gradientExtent" min="30" max="70" value="50">
+                </div>
+
+                <div class="panel">
+                    <div class="panel-title">Position du texte</div>
+                    <div class="range-label">
+                        <span>Marge gauche</span>
+                        <span id="textMarginLeftValue">40px</span>
+                    </div>
+                    <input type="range" id="textMarginLeft" min="20" max="100" value="40">
+
+                    <div class="range-label">
+                        <span>Position verticale</span>
+                        <span id="textPositionYValue">50%</span>
+                    </div>
+                    <input type="range" id="textPositionY" min="20" max="80" value="50">
+
+                    <div class="range-label">
+                        <span>Espacement lignes</span>
+                        <span id="lineSpacingValue">10px</span>
+                    </div>
+                    <input type="range" id="lineSpacing" min="0" max="40" value="10">
+                </div>
+
+                <div class="panel">
+                    <div class="panel-title">Presets rapides</div>
+                    <div class="preset-grid">
+                        <div class="preset-card" data-preset="success">
+                            <div class="preset-name" style="color: var(--teal-menthe)">✓ Succès</div>
+                            <div class="preset-desc">Blanc + Jaune, ton positif</div>
+                        </div>
+                        <div class="preset-card" data-preset="warning">
+                            <div class="preset-name" style="color: var(--jaune-or)">⚠ Attention</div>
+                            <div class="preset-desc">Jaune + Rouge, ton alerte</div>
+                        </div>
+                        <div class="preset-card" data-preset="error">
+                            <div class="preset-name" style="color: var(--rouge-alerte)">✗ Erreur</div>
+                            <div class="preset-desc">Rouge + Blanc, ton danger</div>
+                        </div>
+                        <div class="preset-card" data-preset="info">
+                            <div class="preset-name" style="color: var(--teal-menthe)">ℹ Info</div>
+                            <div class="preset-desc">Teal + Blanc, ton neutre</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <div class="panel-title">Référence Palette</div>
+                    <div class="palette-ref">
+                        <div class="palette-item">
+                            <div class="palette-swatch" style="background: var(--bleu-marine)"></div>
+                            <span>#002D4F</span>
+                        </div>
+                        <div class="palette-item">
+                            <div class="palette-swatch" style="background: var(--jaune-or)"></div>
+                            <span>#FFD700</span>
+                        </div>
+                        <div class="palette-item">
+                            <div class="palette-swatch" style="background: var(--teal-menthe)"></div>
+                            <span>#61EFCF</span>
+                        </div>
+                        <div class="palette-item">
+                            <div class="palette-swatch" style="background: var(--rouge-alerte)"></div>
+                            <span>#FF3B30</span>
+                        </div>
+                        <div class="palette-item">
+                            <div class="palette-swatch" style="background: var(--blanc-pur)"></div>
+                            <span>#FFFFFF</span>
+                        </div>
+                        <div class="palette-item">
+                            <div class="palette-swatch" style="background: var(--noir); border: 1px solid #333"></div>
+                            <span>#000000</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- EXPORT BUTTONS -->
+            <div class="btn-row">
+                <button class="btn btn-secondary" id="resetBtn">Réinitialiser</button>
+                <button class="btn btn-primary" id="exportBtn">⬇ Exporter PNG</button>
+            </div>
+        </aside>
+
+        <!-- MAIN CANVAS AREA -->
+        <main class="main-area">
+            <div class="canvas-wrapper">
+                <div class="canvas-label">Aperçu (1280 × 720 px)</div>
+                <canvas id="thumbnailCanvas" width="1280" height="720"></canvas>
+
+                <!-- Zone Overlay for guides -->
+                <div class="zone-overlay" id="zoneOverlay">
+                    <div class="zone zone-left">Zone Texte<br>(35-40%)</div>
+                    <div class="zone zone-center">Sujet Principal<br>(50-60%)</div>
+                    <div class="zone zone-danger">⚠ Zone Timecode<br>NE RIEN PLACER</div>
+                    <div class="timecode-preview">12:34</div>
+                </div>
+
+                <label class="guides-toggle">
+                    <input type="checkbox" id="showGuides">
+                    Afficher les zones
+                </label>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // ========================================
+        // CONFIGURATION
+        // ========================================
+        const COLORS = {
+            'bleu-marine': '#002D4F',
+            'jaune-or': '#FFD700',
+            'teal-menthe': '#61EFCF',
+            'rouge-alerte': '#FF3B30',
+            'blanc-pur': '#FFFFFF',
+            'noir': '#000000'
+        };
+
+        // ========================================
+        // STATE
+        // ========================================
+        let state = {
+            line1: {
+                text: 'MÉMOIRE TECHNIQUE',
+                color: 'blanc-pur',
+                font: 'Bebas Neue',
+                size: 72
+            },
+            line2: {
+                text: 'LE MODÈLE GAGNANT',
+                color: 'jaune-or',
+                font: 'Bebas Neue',
+                size: 56
+            },
+            highlight: {
+                enabled: true,
+                color: 'teal-menthe',
+                opacity: 0.75
+            },
+            background: {
+                image: null,
+                blur: 8,
+                darken: 0.4
+            },
+            subject: {
+                image: null,
+                x: 65,
+                y: 50,
+                scale: 100,
+                rimLight: true
+            },
+            element: {
+                image: null,
+                x: 75,
+                y: 30,
+                scale: 60
+            },
+            gradient: {
+                color: 'bleu-marine',
+                extent: 50
+            },
+            textPosition: {
+                marginLeft: 40,
+                y: 50,
+                lineSpacing: 10
+            }
+        };
+
+        // ========================================
+        // CANVAS SETUP
+        // ========================================
+        const canvas = document.getElementById('thumbnailCanvas');
+        const ctx = canvas.getContext('2d');
+
+        // ========================================
+        // RENDER FUNCTION
+        // ========================================
+        function render() {
+            // Clear canvas
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // 1. Draw background image (if any)
+            if (state.background.image) {
+                drawBackgroundImage();
+            } else {
+                // Default gradient background
+                drawDefaultBackground();
+            }
+
+            // 2. Draw gradient overlay on left side
+            drawGradientOverlay();
+
+            // 3. Draw subject image (if any)
+            if (state.subject.image) {
+                drawSubject();
+            }
+
+            // 4. Draw element image (if any)
+            if (state.element.image) {
+                drawElement();
+            }
+
+            // 5. Draw text
+            drawText();
+        }
+
+        function drawDefaultBackground() {
+            // Create a cinematic construction site feel with gradient
+            const gradient = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+            gradient.addColorStop(0, '#002D4F');
+            gradient.addColorStop(0.5, '#001a2e');
+            gradient.addColorStop(1, '#000d17');
+            ctx.fillStyle = gradient;
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // Add some texture/noise effect
+            ctx.globalAlpha = 0.03;
+            for (let i = 0; i < 5000; i++) {
+                ctx.fillStyle = Math.random() > 0.5 ? '#ffffff' : '#000000';
+                ctx.fillRect(
+                    Math.random() * canvas.width,
+                    Math.random() * canvas.height,
+                    1, 1
+                );
+            }
+            ctx.globalAlpha = 1;
+        }
+
+        function drawBackgroundImage() {
+            const img = state.background.image;
+
+            // Create offscreen canvas for blur effect
+            const offscreen = document.createElement('canvas');
+            offscreen.width = canvas.width;
+            offscreen.height = canvas.height;
+            const offCtx = offscreen.getContext('2d');
+
+            // Draw image covering full canvas
+            const scale = Math.max(canvas.width / img.width, canvas.height / img.height);
+            const w = img.width * scale;
+            const h = img.height * scale;
+            const x = (canvas.width - w) / 2;
+            const y = (canvas.height - h) / 2;
+
+            offCtx.filter = `blur(${state.background.blur}px)`;
+            offCtx.drawImage(img, x, y, w, h);
+
+            // Draw to main canvas
+            ctx.drawImage(offscreen, 0, 0);
+
+            // Darken overlay
+            ctx.fillStyle = `rgba(0, 0, 0, ${state.background.darken})`;
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+        }
+
+        function drawGradientOverlay() {
+            const gradientWidth = canvas.width * (state.gradient.extent / 100);
+            const gradient = ctx.createLinearGradient(0, 0, gradientWidth, 0);
+            const baseColor = COLORS[state.gradient.color];
+
+            gradient.addColorStop(0, baseColor);
+            gradient.addColorStop(0.7, baseColor + 'CC'); // 80% opacity
+            gradient.addColorStop(1, 'transparent');
+
+            ctx.fillStyle = gradient;
+            ctx.fillRect(0, 0, gradientWidth, canvas.height);
+        }
+
+        function drawSubject() {
+            const img = state.subject.image;
+            const scale = state.subject.scale / 100;
+            const w = img.width * scale;
+            const h = img.height * scale;
+            const x = (canvas.width * state.subject.x / 100) - (w / 2);
+            const y = (canvas.height * state.subject.y / 100) - (h / 2);
+
+            // Rim light effect
+            if (state.subject.rimLight) {
+                ctx.save();
+                ctx.shadowColor = COLORS['teal-menthe'];
+                ctx.shadowBlur = 20;
+                ctx.shadowOffsetX = 5;
+                ctx.shadowOffsetY = 0;
+                ctx.drawImage(img, x, y, w, h);
+                ctx.restore();
+            }
+
+            ctx.drawImage(img, x, y, w, h);
+        }
+
+        function drawElement() {
+            const img = state.element.image;
+            const scale = state.element.scale / 100;
+            const w = img.width * scale;
+            const h = img.height * scale;
+            const x = (canvas.width * state.element.x / 100) - (w / 2);
+            const y = (canvas.height * state.element.y / 100) - (h / 2);
+
+            ctx.drawImage(img, x, y, w, h);
+        }
+
+        function drawText() {
+            const marginLeft = state.textPosition.marginLeft;
+            const centerY = canvas.height * (state.textPosition.y / 100);
+            const spacing = state.textPosition.lineSpacing;
+
+            // Calculate total text block height
+            const line1Height = state.line1.size;
+            const line2Height = state.line2.size;
+            const totalHeight = line1Height + spacing + line2Height;
+
+            // Starting Y position (centered around centerY)
+            let y = centerY - totalHeight / 2 + line1Height;
+
+            // Draw Line 1
+            ctx.font = `bold ${state.line1.size}px "${state.line1.font}", sans-serif`;
+            ctx.fillStyle = COLORS[state.line1.color];
+            ctx.textAlign = 'left';
+            ctx.textBaseline = 'alphabetic';
+
+            // Add text shadow for better readability
+            ctx.shadowColor = 'rgba(0, 0, 0, 0.5)';
+            ctx.shadowBlur = 10;
+            ctx.shadowOffsetX = 2;
+            ctx.shadowOffsetY = 2;
+
+            ctx.fillText(state.line1.text.toUpperCase(), marginLeft, y);
+
+            // Move to Line 2
+            y += spacing + line2Height;
+
+            // Draw highlight behind Line 2 if enabled
+            if (state.highlight.enabled) {
+                const text = state.line2.text.toUpperCase();
+                ctx.font = `bold ${state.line2.size}px "${state.line2.font}", sans-serif`;
+                const textWidth = ctx.measureText(text).width;
+
+                ctx.shadowColor = 'transparent';
+                ctx.fillStyle = COLORS[state.highlight.color];
+                ctx.globalAlpha = state.highlight.opacity;
+
+                // Draw highlight rectangle with slight rotation for marker effect
+                ctx.save();
+                ctx.translate(marginLeft + textWidth / 2, y - state.line2.size / 2);
+                ctx.rotate(-0.02); // Slight angle
+                ctx.fillRect(
+                    -textWidth / 2 - 10,
+                    -state.line2.size / 2 + 5,
+                    textWidth + 20,
+                    state.line2.size - 5
+                );
+                ctx.restore();
+
+                ctx.globalAlpha = 1;
+            }
+
+            // Draw Line 2 text
+            ctx.font = `bold ${state.line2.size}px "${state.line2.font}", sans-serif`;
+            ctx.fillStyle = COLORS[state.line2.color];
+            ctx.shadowColor = 'rgba(0, 0, 0, 0.5)';
+            ctx.shadowBlur = 10;
+            ctx.shadowOffsetX = 2;
+            ctx.shadowOffsetY = 2;
+            ctx.fillText(state.line2.text.toUpperCase(), marginLeft, y);
+
+            // Reset shadow
+            ctx.shadowColor = 'transparent';
+            ctx.shadowBlur = 0;
+            ctx.shadowOffsetX = 0;
+            ctx.shadowOffsetY = 0;
+        }
+
+        // ========================================
+        // EVENT HANDLERS
+        // ========================================
+
+        // Tabs
+        document.querySelectorAll('.tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+                tab.classList.add('active');
+                document.getElementById('tab-' + tab.dataset.tab).classList.add('active');
+            });
+        });
+
+        // Text inputs
+        document.getElementById('line1Text').addEventListener('input', (e) => {
+            state.line1.text = e.target.value;
+            render();
+        });
+
+        document.getElementById('line2Text').addEventListener('input', (e) => {
+            state.line2.text = e.target.value;
+            render();
+        });
+
+        // Color buttons
+        document.querySelectorAll('.color-row').forEach(row => {
+            row.querySelectorAll('.color-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    row.querySelectorAll('.color-btn').forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+
+                    const target = row.dataset.target;
+                    const color = btn.dataset.color;
+
+                    if (target === 'line1Color') state.line1.color = color;
+                    else if (target === 'line2Color') state.line2.color = color;
+                    else if (target === 'highlightColor') state.highlight.color = color;
+                    else if (target === 'gradientStart') state.gradient.color = color;
+
+                    render();
+                });
+            });
+        });
+
+        // Font buttons
+        document.querySelectorAll('.font-row').forEach(row => {
+            row.querySelectorAll('.font-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    row.querySelectorAll('.font-btn').forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+
+                    const target = row.dataset.target;
+                    const font = btn.dataset.font;
+
+                    if (target === 'line1Font') state.line1.font = font;
+                    else if (target === 'line2Font') state.line2.font = font;
+
+                    render();
+                });
+            });
+        });
+
+        // Range sliders
+        function setupRange(id, stateKey, subKey, valueSuffix = '', multiplier = 1) {
+            const input = document.getElementById(id);
+            const valueDisplay = document.getElementById(id + 'Value');
+
+            input.addEventListener('input', (e) => {
+                const value = parseFloat(e.target.value);
+                if (subKey) {
+                    state[stateKey][subKey] = value * multiplier;
+                }
+                if (valueDisplay) {
+                    valueDisplay.textContent = value + valueSuffix;
+                }
+                render();
+            });
+        }
+
+        setupRange('line1Size', 'line1', 'size', 'px');
+        setupRange('line2Size', 'line2', 'size', 'px');
+        setupRange('highlightOpacity', 'highlight', 'opacity', '%', 0.01);
+        setupRange('bgBlur', 'background', 'blur', 'px');
+        setupRange('bgDarken', 'background', 'darken', '%', 0.01);
+        setupRange('subjectX', 'subject', 'x', '%');
+        setupRange('subjectY', 'subject', 'y', '%');
+        setupRange('subjectScale', 'subject', 'scale', '%');
+        setupRange('elementX', 'element', 'x', '%');
+        setupRange('elementY', 'element', 'y', '%');
+        setupRange('elementScale', 'element', 'scale', '%');
+        setupRange('gradientExtent', 'gradient', 'extent', '%');
+        setupRange('textMarginLeft', 'textPosition', 'marginLeft', 'px');
+        setupRange('textPositionY', 'textPosition', 'y', '%');
+        setupRange('lineSpacing', 'textPosition', 'lineSpacing', 'px');
+
+        // Checkboxes
+        document.getElementById('highlightEnabled').addEventListener('change', (e) => {
+            state.highlight.enabled = e.target.checked;
+            render();
+        });
+
+        document.getElementById('rimLightEnabled').addEventListener('change', (e) => {
+            state.subject.rimLight = e.target.checked;
+            render();
+        });
+
+        // File uploads
+        function setupFileUpload(zoneId, inputId, filenameId, stateKey) {
+            const zone = document.getElementById(zoneId);
+            const input = document.getElementById(inputId);
+            const filename = document.getElementById(filenameId);
+
+            zone.addEventListener('click', () => input.click());
+
+            zone.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                zone.style.borderColor = 'var(--teal-menthe)';
+            });
+
+            zone.addEventListener('dragleave', () => {
+                zone.style.borderColor = '';
+            });
+
+            zone.addEventListener('drop', (e) => {
+                e.preventDefault();
+                zone.style.borderColor = '';
+                if (e.dataTransfer.files.length) {
+                    handleFile(e.dataTransfer.files[0]);
+                }
+            });
+
+            input.addEventListener('change', (e) => {
+                if (e.target.files.length) {
+                    handleFile(e.target.files[0]);
+                }
+            });
+
+            function handleFile(file) {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    const img = new Image();
+                    img.onload = () => {
+                        state[stateKey].image = img;
+                        zone.classList.add('has-image');
+                        filename.textContent = file.name;
+                        render();
+                    };
+                    img.src = e.target.result;
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        setupFileUpload('bgUploadZone', 'bgImage', 'bgFilename', 'background');
+        setupFileUpload('subjectUploadZone', 'subjectImage', 'subjectFilename', 'subject');
+        setupFileUpload('elementUploadZone', 'elementImage', 'elementFilename', 'element');
+
+        // Show guides toggle
+        document.getElementById('showGuides').addEventListener('change', (e) => {
+            document.querySelector('.canvas-wrapper').classList.toggle('show-guides', e.target.checked);
+        });
+
+        // Presets
+        document.querySelectorAll('.preset-card').forEach(card => {
+            card.addEventListener('click', () => {
+                const preset = card.dataset.preset;
+
+                switch (preset) {
+                    case 'success':
+                        state.line1.color = 'blanc-pur';
+                        state.line2.color = 'jaune-or';
+                        state.highlight.color = 'teal-menthe';
+                        state.highlight.enabled = true;
+                        break;
+                    case 'warning':
+                        state.line1.color = 'jaune-or';
+                        state.line2.color = 'rouge-alerte';
+                        state.highlight.color = 'jaune-or';
+                        state.highlight.enabled = true;
+                        break;
+                    case 'error':
+                        state.line1.color = 'rouge-alerte';
+                        state.line2.color = 'blanc-pur';
+                        state.highlight.color = 'rouge-alerte';
+                        state.highlight.enabled = false;
+                        break;
+                    case 'info':
+                        state.line1.color = 'teal-menthe';
+                        state.line2.color = 'blanc-pur';
+                        state.highlight.color = 'teal-menthe';
+                        state.highlight.enabled = true;
+                        break;
+                }
+
+                updateUIFromState();
+                render();
+            });
+        });
+
+        // Update UI to reflect state
+        function updateUIFromState() {
+            // Update color buttons
+            document.querySelectorAll('.color-row').forEach(row => {
+                const target = row.dataset.target;
+                let colorValue;
+
+                if (target === 'line1Color') colorValue = state.line1.color;
+                else if (target === 'line2Color') colorValue = state.line2.color;
+                else if (target === 'highlightColor') colorValue = state.highlight.color;
+                else if (target === 'gradientStart') colorValue = state.gradient.color;
+
+                if (colorValue) {
+                    row.querySelectorAll('.color-btn').forEach(btn => {
+                        btn.classList.toggle('active', btn.dataset.color === colorValue);
+                    });
+                }
+            });
+
+            // Update checkboxes
+            document.getElementById('highlightEnabled').checked = state.highlight.enabled;
+        }
+
+        // Reset button
+        document.getElementById('resetBtn').addEventListener('click', () => {
+            state = {
+                line1: { text: 'MÉMOIRE TECHNIQUE', color: 'blanc-pur', font: 'Bebas Neue', size: 72 },
+                line2: { text: 'LE MODÈLE GAGNANT', color: 'jaune-or', font: 'Bebas Neue', size: 56 },
+                highlight: { enabled: true, color: 'teal-menthe', opacity: 0.75 },
+                background: { image: null, blur: 8, darken: 0.4 },
+                subject: { image: null, x: 65, y: 50, scale: 100, rimLight: true },
+                element: { image: null, x: 75, y: 30, scale: 60 },
+                gradient: { color: 'bleu-marine', extent: 50 },
+                textPosition: { marginLeft: 40, y: 50, lineSpacing: 10 }
+            };
+
+            // Reset form elements
+            document.getElementById('line1Text').value = state.line1.text;
+            document.getElementById('line2Text').value = state.line2.text;
+            document.getElementById('line1Size').value = state.line1.size;
+            document.getElementById('line2Size').value = state.line2.size;
+            document.getElementById('line1SizeValue').textContent = state.line1.size + 'px';
+            document.getElementById('line2SizeValue').textContent = state.line2.size + 'px';
+            document.getElementById('highlightOpacity').value = state.highlight.opacity * 100;
+            document.getElementById('highlightOpacityValue').textContent = Math.round(state.highlight.opacity * 100) + '%';
+            document.getElementById('bgBlur').value = state.background.blur;
+            document.getElementById('bgBlurValue').textContent = state.background.blur + 'px';
+            document.getElementById('bgDarken').value = state.background.darken * 100;
+            document.getElementById('bgDarkenValue').textContent = Math.round(state.background.darken * 100) + '%';
+            document.getElementById('subjectX').value = state.subject.x;
+            document.getElementById('subjectXValue').textContent = state.subject.x + '%';
+            document.getElementById('subjectY').value = state.subject.y;
+            document.getElementById('subjectYValue').textContent = state.subject.y + '%';
+            document.getElementById('subjectScale').value = state.subject.scale;
+            document.getElementById('subjectScaleValue').textContent = state.subject.scale + '%';
+            document.getElementById('elementX').value = state.element.x;
+            document.getElementById('elementXValue').textContent = state.element.x + '%';
+            document.getElementById('elementY').value = state.element.y;
+            document.getElementById('elementYValue').textContent = state.element.y + '%';
+            document.getElementById('elementScale').value = state.element.scale;
+            document.getElementById('elementScaleValue').textContent = state.element.scale + '%';
+            document.getElementById('gradientExtent').value = state.gradient.extent;
+            document.getElementById('gradientExtentValue').textContent = state.gradient.extent + '%';
+            document.getElementById('textMarginLeft').value = state.textPosition.marginLeft;
+            document.getElementById('textMarginLeftValue').textContent = state.textPosition.marginLeft + 'px';
+            document.getElementById('textPositionY').value = state.textPosition.y;
+            document.getElementById('textPositionYValue').textContent = state.textPosition.y + '%';
+            document.getElementById('lineSpacing').value = state.textPosition.lineSpacing;
+            document.getElementById('lineSpacingValue').textContent = state.textPosition.lineSpacing + 'px';
+            document.getElementById('highlightEnabled').checked = state.highlight.enabled;
+            document.getElementById('rimLightEnabled').checked = state.subject.rimLight;
+
+            // Clear file uploads
+            document.querySelectorAll('.upload-zone').forEach(zone => zone.classList.remove('has-image'));
+            document.querySelectorAll('.filename').forEach(fn => fn.textContent = '');
+
+            updateUIFromState();
+            render();
+        });
+
+        // Export button
+        document.getElementById('exportBtn').addEventListener('click', () => {
+            const link = document.createElement('a');
+            link.download = 'thumbnail-odecia-' + Date.now() + '.png';
+            link.href = canvas.toDataURL('image/png');
+            link.click();
+        });
+
+        // ========================================
+        // INITIAL RENDER
+        // ========================================
+        render();
+    </script>
+</body>
+</html>
